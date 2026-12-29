@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cover.png" alt="Review sentences with their aspect terms marked as positive, neutral or negative" width="100%" />
+  <img src="assets/cover.png" alt="Cover: a plate of food with coloured speech bubbles tied to its ingredients" width="100%" />
 </p>
 
 # Aspect-term extraction and Aspect-based sentiment analysis
