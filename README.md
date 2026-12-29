@@ -1,13 +1,17 @@
+<p align="center">
+  <img src="assets/cover.png" alt="Cover: a plate of food with coloured speech bubbles tied to its ingredients" width="100%" />
+</p>
+
 # Aspect-term extraction and Aspect-based sentiment analysis
  
 **Dependencies**
-Run ```sh install.sh``` to install the dependencies in your own environment.
+Run `sh install.sh` to install the dependencies in your own environment.
 
 # Introduction
 
-Sentiment analysis, i.e. the analysis of the feeling expressed in a sentence, is a leading application area in natural language processing. Indeed, it has attract the interest of brands, which are interesent analyzing customer feedback, such as opinions in survey responses and social media conversations, so that they can tailor products and services to meet their customers’ needs.
+Sentiment analysis, i.e. the analysis of the feeling expressed in a sentence, is a leading application area in natural language processing. Indeed, it has attracted the interest of brands, which are interested in analyzing customer feedback, such as opinions in survey responses and social media conversations, so that they can tailor products and services to meet their customers’ needs.
 
-Nevertheless, basic sentiment analysis attempt to detect the overall polarity of a sentence irrespective of the entities mentioned and their aspects. Therefore, a new task has been introduced: Aspect-based sentiment analysis (ABSA), a text analysis technique that categorizes data by aspect and identifies the sentiment attributed to each one. 
+Nevertheless, basic sentiment analysis attempts to detect the overall polarity of a sentence irrespective of the entities mentioned and their aspects. Therefore, a new task has been introduced: Aspect-based sentiment analysis (ABSA), a text analysis technique that categorizes data by aspect and identifies the sentiment attributed to each one. 
 
 In this repository, we provide a possible solution to two steps of ABSA:
 1. Aspect term extraction (ATE);
@@ -18,14 +22,14 @@ In this repository, we provide a possible solution to two steps of ABSA:
 Let us consider a given sentence $s$, coming for instance from a review of a product or a social media post.
 A company could be interested in getting to know the major sentiment of the sentence, i.e. whether it is positive, negative or neutral, w.r.t. each of the most important aspects of the sentence.
 
-For example, the sentence "The food was delicious, but the prices were a bit high" has two different polarities to point out, each of which is attributed to a different aspect. Indeed, the sentiment concerning the **food** is positive, while the sentiment concerning the **prices** is negative, and both these informations could be separately interesting to a company.
+For example, the sentence "The food was delicious, but the prices were a bit high" has two different polarities to point out, each of which is attributed to a different aspect. Indeed, the sentiment concerning the **food** is positive, while the sentiment concerning the **prices** is negative, and both pieces of information could be separately interesting to a company.
 
-Thus, in order to extract such information, we need to first identify the aspects of the sentence, and then to extract the sentiment associated to each of them. These are the two separated tasks we are going to approach in this work.
+Thus, in order to extract such information, we need to first identify the aspects of the sentence, and then to extract the sentiment associated to each of them. These are the two separate tasks we are going to approach in this work.
 
-1. Aspect-based term extraction (ABTE): given sentence, identify all apect terms present in the sentence;
-2. Aspect-based sentiment analysis (ABSA): given sentence and an aspect term, identify the sentiment associated to that aspect term.
+1. Aspect term extraction (ATE): given a sentence, identify all aspect terms present in the sentence;
+2. Aspect-based sentiment analysis (ABSA): given a sentence and an aspect term, identify the sentiment associated to that aspect term.
 
-Clearly, the first task can be seen as a preprocessing step in order to perform the second task, thus, if we deal with data in which the aspects are not manually annotated we should perform ATE and then ABSA. On the other hand, ifthe aspects are already manually annotated, we can directly perform ABSA in order to extract the sentiment associated to each aspect.
+Clearly, the first task can be seen as a preprocessing step in order to perform the second task, thus, if we deal with data in which the aspects are not manually annotated we should perform ATE and then ABSA. On the other hand, if the aspects are already manually annotated, we can directly perform ABSA in order to extract the sentiment associated to each aspect.
 
 
 # Dataset
@@ -46,9 +50,9 @@ BERT is a bidirectional transformer pretrained using a combination of masked lan
 
 ### Architecture
 
-Both tasks are approached with two different BERT based approaches: a straighforward fine-tuning and an adapter, implementation provided by AdapterHub[5].
+Both tasks are approached with two different BERT based approaches: a straightforward fine-tuning and an adapter, implementation provided by AdapterHub[5].
 
-1. **Fine-tuning** consist of taking pretrained model ('bert-base-uncased' in our case) and train in specifically for ATE and ABSE. Thus, the idea is to update the entire copy of the original pretrained model, which turns out to be not efficient. See Figure 1 below [3] for a summary of the model architecture for fine-tuning:
+1. **Fine-tuning** consists of taking a pretrained model ('bert-base-uncased' in our case) and training it specifically for ATE and ABSA. Thus, the idea is to update the entire copy of the original pretrained model, which turns out to be not efficient. See Figure 1 below [3] for a summary of the model architecture for fine-tuning:
 
 <p align="center">
   <img src="src/imgs/fine_tuning.png" width="800" />
@@ -60,19 +64,19 @@ Both tasks are approached with two different BERT based approaches: a straighfor
   <img src="src/imgs/adapter_architecture.png" width="850" />
 </p>
 
-In particular, for ATE we feed the transormer with the list of indeces of words in the vocabulary. On the other hand, in ABSE we first concatenate the aspect with the list of sentence tokens as follows:
-```{note}
+In particular, for ATE we feed the transformer with the list of indices of words in the vocabulary. On the other hand, in ABSA we first concatenate the aspect with the list of sentence tokens as follows:
+```
     ['w1', 'w2', 'w3', ... , 'wN', '[CLS]', 'aspect']
 ```
-Then we feed the transformer with the list of indeces of words in the vocabulary.
+Then we feed the transformer with the list of indices of words in the vocabulary.
 
 
 ### Optimization strategy and training
 
-Finally, we provide two different optimization strategies, both based on the AdamW algorithm [7], with the implementation provided in Pyorch [8].
-Moreover, we test both AdamW with a fixed learning rate and with a a learning rate schedueler, linear for ATE and polynomial for ABSE.
+Finally, we provide two different optimization strategies, both based on the AdamW algorithm [7], with the implementation provided in PyTorch [8].
+Moreover, we test both AdamW with a fixed learning rate and with a learning rate scheduler, linear for ATE and polynomial for ABSA.
 
-Training is performed with a batch size of 8, and 5 epochs for all the cases, as suggested for BERT models. While ATE is trained with $3\,10^{-5}$ learing rate, ABSE is trained with $10^{-3}$ learning rate since the second approach shows a less stable trend.
+Training is performed with a batch size of 8, and 5 epochs for all the cases, as suggested for BERT models. While ATE is trained with $3\,10^{-5}$ learning rate, ABSA is trained with $10^{-3}$ learning rate since the second approach shows a less stable trend.
 
 
 ## Overview
@@ -83,7 +87,7 @@ The main notebook is structured as follows:
 
 Since we trained 8 different models, training has been performed separately and loaded in the notebook. Nevertheless, we show the process of training by means of a plot of the training loss.
 
-## Results:
+## Results
 
 #### Aspect term extraction
 Best setup in terms of variance-bias tradeoff for Aspect-terms extraction is with adapter+scheduler:
@@ -126,7 +130,7 @@ Example of sentence with aspect terms:
 > The review "the chicken tastes like plastic, even tough they make the best " 
 > w.r.t. the aspect "chicken" is negative
 
-## References:
+## References
 
 [1] **Aspect-Term-Extraction-and-Analysis**, https://github.com/1tangerine1day/Aspect-Term-Extraction-and-Analysis
 
@@ -142,10 +146,10 @@ Example of sentence with aspect terms:
 
 [7] Loshchilov Ilya, Hutter Frank, **Decoupled Weight Decay Regularization**, DOI: 10.48550/ARXIV.1711.05101
 
-[8] PyTorch: An Imperative Style, High-Performance Deep Learning Library}, Paszke Adam,  Gross Sam, Massa Francisco, Lerer Adamm, Bradbury James, Chanan Gregory, Killeen Trevor, Lin Zeming, Gimelshein Natalia, Antiga Luca, Desmaison Alban, Kopf Andreas, Yang Edward, DeVit Zachary, Raison Martin, Tejani Alykhan, Chilamkurthy Sasank, Steiner Benoit, Fang Lu, Bai Junjie, Chintala Soumith, http://papers.neurips.cc/paper/9015-pytorch-an-imperative-style-high-performance-deep-learning-library.pdf
+[8] PyTorch: An Imperative Style, High-Performance Deep Learning Library, Paszke Adam,  Gross Sam, Massa Francisco, Lerer Adamm, Bradbury James, Chanan Gregory, Killeen Trevor, Lin Zeming, Gimelshein Natalia, Antiga Luca, Desmaison Alban, Kopf Andreas, Yang Edward, DeVit Zachary, Raison Martin, Tejani Alykhan, Chilamkurthy Sasank, Steiner Benoit, Fang Lu, Bai Junjie, Chintala Soumith, http://papers.neurips.cc/paper/9015-pytorch-an-imperative-style-high-performance-deep-learning-library.pdf
 
-## Aknowledgements
+## Acknowledgements
 
-The general structure of the model (i.e. padding, dataset construction...) has been taken from [1], nevetheless we organized the model into a user-friendly class structure which provides a simple interface to the model. Moreover, we changed the optimization strategy, using AdamW instead of a generic Adam, introducing the learning rate scheduling and Adapter option as an alternative to fine-tuning.
-Finally, we add a detailed analysis of the model performance, including the study of the training history, confusion matrix and visualization
+The general structure of the model (i.e. padding, dataset construction...) has been taken from [1], nevertheless we organized the model into a user-friendly class structure which provides a simple interface to the model. Moreover, we changed the optimization strategy, using AdamW instead of a generic Adam, introducing the learning rate scheduling and Adapter option as an alternative to fine-tuning.
+Finally, we add a detailed analysis of the model performance, including the study of the training history, confusion matrix and visualization.
 
